@@ -5,3 +5,10 @@ mcp_local/data/csv/*
 !mcp_local/data/csv/.gitkeep
 mcp_local/data/sqlite/*
 !mcp_local/data/sqlite/.gitkeep
+.github
+!.github/
+!.github/copilot-instructions.md
+!.github/instructions/
+!.github/instructions/**
+.github/copilot-instructions.md
+.github/instructions/generic_framework.instructions.md

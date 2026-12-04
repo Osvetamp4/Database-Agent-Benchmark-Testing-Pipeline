@@ -5,6 +5,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain.agents import create_agent
 
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
 import redis
 from base_framework import FrameworkLogic
 class LangchainLogic(FrameworkLogic):
@@ -28,6 +29,10 @@ class LangchainLogic(FrameworkLogic):
             print(f"Error connecting to the MCP server {e}")
 
         try:
+            model = init_chat_model(
+                model=os.environ["MODEL_NAME"],
+                model_provider=os.environ["MODEL_PROVIDER"]
+            )
             model = ChatGoogleGenerativeAI(
                 model="gemini-2.5-flash",
                 google_api_key=self.google_api_key,
