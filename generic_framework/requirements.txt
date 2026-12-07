@@ -1,5 +1,6 @@
 langchain>=1.2.0
 langchain-core>=1.2.0
+langchain-openai
 langchain_google_genai
 langchain_mcp_adapters
 redis==4.5.0

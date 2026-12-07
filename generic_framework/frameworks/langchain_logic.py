@@ -4,18 +4,26 @@ from flask import json
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain.agents import create_agent
 
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain.chat_models import init_chat_model
 import redis
 from base_framework import FrameworkLogic
+from frameworks.langchain_model_adapters.langchain_openai_adapter import openai_generate_chat_model
+
+MODEL_ADAPTERS = {
+    "openai": openai_generate_chat_model,
+}
+
+
 class LangchainLogic(FrameworkLogic):
 
     
     async def initialize(self):
-        self.google_api_key = os.getenv("GOOGLE_API_KEY")
-        self.mcp_url = os.environ["MCP_URL"]
-        self.redis_hostname = os.getenv("REDIS_HOSTNAME","redis_storage")
-        self.mcp_tools = []
+        try:
+            self.mcp_url = os.environ["MCP_URL"]
+            self.redis_hostname = os.getenv("REDIS_HOSTNAME","redis_storage")
+            self.mcp_tools = []
+            model_provider = os.getenv("MODEL_PROVIDER", "openai").lower()
+        except Exception as e:
+            print(f"Error loading environment variables {e}")
 
         try:
             self.mcp_client = MultiServerMCPClient({
@@ -28,21 +36,21 @@ class LangchainLogic(FrameworkLogic):
         except Exception as e:
             print(f"Error connecting to the MCP server {e}")
 
+        
         try:
-            model = init_chat_model(
-                model=os.environ["MODEL_NAME"],
-                model_provider=os.environ["MODEL_PROVIDER"]
-            )
-            model = ChatGoogleGenerativeAI(
-                model="gemini-2.5-flash",
-                google_api_key=self.google_api_key,
-            )
+            model_factory = MODEL_ADAPTERS[model_provider]
+        except KeyError as e:
+            raise ValueError(f"Unsupported LangChain model provider: {model_provider}") from e
+
+        try:
+            model = model_factory()
             self.agent = create_agent(
                 model=model,
                 tools=self.mcp_tools,
             )
         except Exception as e:
-            print(f"Error creating the LangChain agent {e}")
+            print(f"Error constructing the agent {e}")
+
 
         
         self.redis_client = None

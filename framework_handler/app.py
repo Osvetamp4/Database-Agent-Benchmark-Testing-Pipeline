@@ -21,8 +21,8 @@ def spawn_worker(framework_name,api_key, user_query):
         environment={
             "FRAMEWORK_TYPE": framework_name,
             "MODEL_CREDENTIALS": api_key,
-            "MODEL_PROVIDER": "google",
-            "MODEL_NAME":"blah",
+            "MODEL_PROVIDER": os.getenv("MODEL_PROVIDER", "openai"),
+            "MODEL_NAME": os.environ["MODEL_NAME"],
             "USER_QUERY": user_query,
             "REDIS_HOSTNAME": "redis_storage",
             "MCP_URL": os.environ["MCP_URL"],
@@ -41,7 +41,7 @@ def spawn_worker(framework_name,api_key, user_query):
 
 async def main(): #Input ENV: FRAMEWORK_LIST, MODEL_API_KEY, USER_QUERY
     framework_list = os.getenv("FRAMEWORK_LIST", "null").split(",") 
-    model_api_key = os.getenv("MODEL_CREDENTIALS", "null")
+    model_api_key = os.environ["MODEL_CREDENTIALS"]
     user_query = os.getenv("USER_QUERY", "What is the status of my database?")
 
     REDIS_HOSTNAME = os.getenv("REDIS_HOSTNAME", "redis_storage")

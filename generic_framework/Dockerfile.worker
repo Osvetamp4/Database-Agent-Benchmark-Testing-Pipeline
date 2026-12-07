@@ -12,6 +12,7 @@ WORKDIR /app
 COPY generic.py .
 COPY base_framework.py .
 COPY ./frameworks/*_logic.py ./frameworks
+COPY ./frameworks/langchain_model_adapters/ ./frameworks/langchain_model_adapters/
 
 
 # Run the script when the container starts
