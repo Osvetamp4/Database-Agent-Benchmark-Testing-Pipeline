@@ -6,10 +6,16 @@ from langchain.agents import create_agent
 
 import redis
 from base_framework import FrameworkLogic
-from frameworks.langchain_model_adapters.langchain_openai_adapter import openai_generate_chat_model
+from frameworks.langchain_model_adapters.langchain_azure_openai_adapter import (
+    generate_chat_model as generate_azure_chat_model,
+)
+from frameworks.langchain_model_adapters.langchain_openai_adapter import (
+    generate_chat_model as generate_openai_chat_model,
+)
 
 MODEL_ADAPTERS = {
-    "openai": openai_generate_chat_model,
+    "openai": generate_openai_chat_model,
+    "azure_openai": generate_azure_chat_model,
 }
 
 
@@ -24,6 +30,7 @@ class LangchainLogic(FrameworkLogic):
             model_provider = os.getenv("MODEL_PROVIDER", "openai").lower()
         except Exception as e:
             print(f"Error loading environment variables {e}")
+            raise
 
         try:
             self.mcp_client = MultiServerMCPClient({
@@ -35,6 +42,7 @@ class LangchainLogic(FrameworkLogic):
             self.mcp_tools = await self.mcp_client.get_tools()
         except Exception as e:
             print(f"Error connecting to the MCP server {e}")
+            raise
 
         
         try:
@@ -50,6 +58,7 @@ class LangchainLogic(FrameworkLogic):
             )
         except Exception as e:
             print(f"Error constructing the agent {e}")
+            raise
 
 
         
@@ -61,6 +70,7 @@ class LangchainLogic(FrameworkLogic):
             print("r",self.redis_client)
         except Exception as e:
             print(f"Error connecting to Redis: {e}")
+            raise
 
 
     async def run_task(self,user_query:str):

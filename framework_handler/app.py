@@ -3,6 +3,7 @@ import os
 import asyncio
 import redis
 from flask import json
+from dotenv import dotenv_values
 
 # 1. Connect to the local Docker engine
 client = docker.from_env()
@@ -10,8 +11,25 @@ hashed_containers = dict() # {container_id: container object}
 #need to somehow handoff the information of the container id to a redis container.
 #framework_handler only handles creation of the containers, send relevant information to a REDIS container
 
+additional_model_environment = {
+    "azure_openai": "/app/langchain_azure_openai.env"
+}
+
 def spawn_worker(framework_name,api_key, user_query):
     print(f"Handler: Spawning unique worker for {framework_name}...")
+
+    model_provider = os.getenv("MODEL_PROVIDER", "openai").strip().lower()
+    env_file = additional_model_environment.get(model_provider)
+    extra_provider_environment = {}
+    if env_file:
+        if not os.path.isfile(env_file):
+            print(f"Model provider env file not found: {env_file}")
+            #raise FileNotFoundError(f"Model provider env file not found: {env_file}")
+        extra_provider_environment = {
+            name: value
+            for name, value in dotenv_values(env_file).items()
+            if value is not None
+        }
 
     # 2. Run the baked image
     container = client.containers.run(
@@ -19,9 +37,10 @@ def spawn_worker(framework_name,api_key, user_query):
         
         # 3. Inject the "Soul" (Variables)
         environment={
+            **extra_provider_environment,
             "FRAMEWORK_TYPE": framework_name,
             "MODEL_CREDENTIALS": api_key,
-            "MODEL_PROVIDER": os.getenv("MODEL_PROVIDER", "openai"),
+            "MODEL_PROVIDER": model_provider,
             "MODEL_NAME": os.environ["MODEL_NAME"],
             "USER_QUERY": user_query,
             "REDIS_HOSTNAME": "redis_storage",

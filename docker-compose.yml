@@ -53,5 +53,6 @@ services:
       - MCP_URL="http://mcp_local:8000/mcp"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./generic_framework/frameworks/langchain_model_adapters/langchain_azure_openai.env:/app/langchain_azure_openai.env:ro
     depends_on:
       - redis_storage
