@@ -3,7 +3,9 @@ import asyncio
 import importlib
 import importlib.util
 import sys
+import json
 import redis
+import socket
 from base_framework import FrameworkLogic
 #python loads the program entry point(this file) as __main__
 #classes in this program entry point are named __main__.class_name not generic.class_name
@@ -66,6 +68,10 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
         )
         try:
             await initialization_task
+
+            container_id = os.getenv("CONTAINER_ID")
+            init_success_message = json.dumps({"container_id": container_id})
+            logic.redis_client.publish("worker-init-success", init_success_message)
 
             while True:
                 task_message = await pending_messages.get()
