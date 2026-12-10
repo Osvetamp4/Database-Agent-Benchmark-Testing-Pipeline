@@ -47,7 +47,7 @@ services:
     environment:
       - REDIS_HOSTNAME=redis_storage
       - DOCKER_HOST=unix:///var/run/docker.sock
-      - FRAMEWORK_LIST=langchain,langchain
+      - FRAMEWORK_LIST=testframe,testframe,testframe,testframe,testframe,testframe
       - USER_QUERY="How much wood would a woodchuck chuck if a woodchuck could chuck wood?"
       - MODEL_CREDENTIALS=${MODEL_CREDENTIALS}
       - MODEL_NAME=${MODEL_NAME}

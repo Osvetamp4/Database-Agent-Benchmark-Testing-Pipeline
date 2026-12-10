@@ -10,6 +10,7 @@ mcp_local/data/sqlite/*
 !mcp_local/data/sqlite/.gitkeep
 .github
 !.github/
+.github/skills/
 !.github/copilot-instructions.md
 !.github/instructions/
 !.github/instructions/**
