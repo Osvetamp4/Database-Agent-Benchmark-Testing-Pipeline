@@ -26,7 +26,6 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
         logic_module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = logic_module
         spec.loader.exec_module(logic_module)
-        #offload MCP server connection to the framework code instead
         framework_class_name = f"{framework.capitalize()}Logic"
         logic_class = getattr(logic_module,framework_class_name)
         logic = logic_class()

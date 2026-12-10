@@ -32,27 +32,31 @@ def spawn_worker(framework_name,api_key, user_query):
         }
 
     # 2. Run the baked image
-    container = client.containers.run(
-        image="universal-worker",  # Use the exact name you baked
-        
-        # 3. Inject the "Soul" (Variables)
-        environment={
-            **extra_provider_environment,
-            "FRAMEWORK_TYPE": framework_name,
-            "MODEL_CREDENTIALS": api_key,
-            "MODEL_PROVIDER": model_provider,
-            "MODEL_NAME": os.environ["MODEL_NAME"],
-            "USER_QUERY": user_query,
-            "REDIS_HOSTNAME": "redis_storage",
-            "MCP_URL": os.environ["MCP_URL"],
-            "PYTHONUNBUFFERED": 1
-        },
-        
-        # 4. Networking & Cleanup
-        detach=True,                    # Run in background
-        #auto_remove=True,                # Automatically delete when done (no orphans!)
-        network="database-agent-benchmark-testing-pipeline_default"
-    )
+    try:
+        container = client.containers.run(
+            image="universal-worker",  # Use the exact name you baked
+
+            # 3. Inject the "Soul" (Variables)
+            environment={
+                **extra_provider_environment,
+                "FRAMEWORK_TYPE": framework_name,
+                "MODEL_CREDENTIALS": api_key,
+                "MODEL_PROVIDER": model_provider,
+                "MODEL_NAME": os.environ["MODEL_NAME"],
+                "USER_QUERY": user_query,
+                "REDIS_HOSTNAME": "redis_storage",
+                "MCP_URL": os.environ["MCP_URL"],
+                "PYTHONUNBUFFERED": 1
+            },
+
+            # 4. Networking & Cleanup
+            detach=True,                    # Run in background
+            #auto_remove=True,                # Automatically delete when done (no orphans!)
+            network="database-agent-benchmark-testing-pipeline_default"
+        )
+    except Exception as e:
+        print(f"Handler: Failed to create worker container for {framework_name}: {e}")
+        raise
     container_id = container.id
     hashed_containers[container_id] = container
     print(f"Handler: Spawned container {container_id} for {framework_name}")
@@ -67,7 +71,10 @@ async def main(): #Input ENV: FRAMEWORK_LIST, MODEL_API_KEY, USER_QUERY
     r = redis.Redis(host=REDIS_HOSTNAME, port=6379, db=0, decode_responses=True)
 
     for i in framework_list:
-        spawn_worker(i, model_api_key, user_query)
+        try:
+            spawn_worker(i, model_api_key, user_query)
+        except Exception as e:
+            print(f"Handler: Could not spawn worker for {i}: {e}")
 
 if __name__ == "__main__":
     asyncio.run(main())
