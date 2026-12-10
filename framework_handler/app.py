@@ -75,6 +75,8 @@ async def main(): #Input ENV: FRAMEWORK_LIST, MODEL_API_KEY, USER_QUERY
             spawn_worker(i, model_api_key, user_query)
         except Exception as e:
             print(f"Handler: Could not spawn worker for {i}: {e}")
+    while True:
+        pass
 
 if __name__ == "__main__":
     asyncio.run(main())

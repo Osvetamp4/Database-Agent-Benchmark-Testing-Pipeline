@@ -11,7 +11,18 @@ from base_framework import FrameworkLogic
 
 
 
-#ADD A LOCK ONTO THIS SO THAT IT ONLY RUNS AND COMMUNICATES TO THE API AFTER BEING GIVEN A SIGNAL
+async def _receive_messages(pubsub, pending_messages):
+    while True:
+        message = pubsub.get_message(
+            ignore_subscribe_messages=True,
+            timeout=0.0,
+        )
+        if message is not None:
+            pending_messages.put_nowait(message["data"])
+        else:
+            await asyncio.sleep(0.1)
+
+
 async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
     framework = os.getenv("FRAMEWORK_TYPE", "langchain")
     user_query = os.getenv("USER_QUERY", "What is the status of my database?")
@@ -19,7 +30,6 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
     print(f"--- [SOCKET] Activating {framework} Plug ---")
 
     try:
-        #dynamic import
 
         module_file = os.path.join("frameworks",f"{framework}_logic.py")#change to no framework folder
         spec = importlib.util.spec_from_file_location(f"{framework}_logic", module_file)
@@ -44,7 +54,29 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
             print(f"Error connecting to Redis: {e}")
             raise
 
-        await logic.initialize()
+        pubsub = logic.redis_client.pubsub()
+        pubsub.subscribe("worker-tasks")
+        print("Subscribed to Redis channel worker-tasks")
+
+        pending_messages = asyncio.Queue()
+
+        initialization_task = asyncio.create_task(logic.initialize())
+        listener_task = asyncio.create_task(
+            _receive_messages(pubsub, pending_messages)
+        )
+        try:
+            await initialization_task
+
+            while True:
+                task_message = await pending_messages.get()
+                await logic.run_task(task_message)
+        finally:
+            listener_task.cancel()
+            try:
+                await listener_task
+            except asyncio.CancelledError:
+                pass
+            pubsub.close()
 
     except Exception as e:
         print(f"Execution Error: {e}")
