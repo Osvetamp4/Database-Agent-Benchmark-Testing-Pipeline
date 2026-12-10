@@ -80,6 +80,7 @@ def main(): #Input ENV: FRAMEWORK_LIST, MODEL_API_KEY, USER_QUERY
                 spawn_worker(i, model_api_key, user_query)
             except Exception as e:
                 print(f"Handler: Could not spawn worker for {i}: {e}")
+                #This failed either during initialization or when it was working and waiting for others to initlaize
 
         remaining_containers = hashed_containers.copy()
         if not remaining_containers:

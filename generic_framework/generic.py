@@ -67,7 +67,7 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
             _receive_messages(pubsub, pending_messages)
         )
         try:
-            await initialization_task
+            await initialization_task #add error handling for this so this can be propagated up to framework_handler
 
             container_id = os.getenv("CONTAINER_ID")
             init_success_message = json.dumps({"container_id": container_id})
@@ -76,6 +76,8 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
             while True:
                 task_message = await pending_messages.get()
                 await logic.run_task(task_message)
+        except Exception as error:
+            raise error
         finally:
             listener_task.cancel()
             try:
