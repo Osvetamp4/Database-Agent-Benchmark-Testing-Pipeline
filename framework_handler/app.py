@@ -53,9 +53,9 @@ def spawn_worker(framework_name,api_key, user_query):
         #auto_remove=True,                # Automatically delete when done (no orphans!)
         network="database-agent-benchmark-testing-pipeline_default"
     )
-    hashed_containers[container.id] = container
-    print(f"Handler: Spawned container {container.id} for {framework_name}")
-    #return container.id
+    container_id = container.id
+    hashed_containers[container_id] = container
+    print(f"Handler: Spawned container {container_id} for {framework_name}")
     print(hashed_containers)
 
 async def main(): #Input ENV: FRAMEWORK_LIST, MODEL_API_KEY, USER_QUERY
@@ -68,8 +68,6 @@ async def main(): #Input ENV: FRAMEWORK_LIST, MODEL_API_KEY, USER_QUERY
 
     for i in framework_list:
         spawn_worker(i, model_api_key, user_query)
-        update_dictionary = r.lpush("hashed_containers", json.dumps(task_packet))
-
 
 if __name__ == "__main__":
     asyncio.run(main())

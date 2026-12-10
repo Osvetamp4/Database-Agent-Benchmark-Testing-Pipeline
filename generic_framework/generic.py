@@ -3,6 +3,7 @@ import asyncio
 import importlib
 import importlib.util
 import sys
+import redis
 from base_framework import FrameworkLogic
 #python loads the program entry point(this file) as __main__
 #classes in this program entry point are named __main__.class_name not generic.class_name
@@ -29,6 +30,21 @@ async def main(): #INPUT ENV: FRAMEWORK_TYPE, USER_QUERY, GOOGLE_API_KEY
         framework_class_name = f"{framework.capitalize()}Logic"
         logic_class = getattr(logic_module,framework_class_name)
         logic = logic_class()
+
+        redis_hostname = os.getenv("REDIS_HOSTNAME", "redis_storage")
+        try:
+            logic.redis_client = redis.Redis(
+                host=redis_hostname,
+                port=6379,
+                db=0,
+                decode_responses=True,
+            )
+            logic.redis_client.set("system_status", "ready")
+            print(f"Connected to Redis at {redis_hostname}!")
+        except Exception as e:
+            print(f"Error connecting to Redis: {e}")
+            raise
+
         await logic.initialize()
 
     except Exception as e:

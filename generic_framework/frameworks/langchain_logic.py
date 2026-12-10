@@ -4,7 +4,6 @@ from flask import json
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain.agents import create_agent
 
-import redis
 from base_framework import FrameworkLogic
 from frameworks.langchain_model_adapters.langchain_azure_openai_adapter import (
     generate_chat_model as generate_azure_chat_model,
@@ -25,7 +24,6 @@ class LangchainLogic(FrameworkLogic):
     async def initialize(self):
         try:
             self.mcp_url = os.environ["MCP_URL"]
-            self.redis_hostname = os.getenv("REDIS_HOSTNAME","redis_storage")
             self.mcp_tools = []
             model_provider = os.getenv("MODEL_PROVIDER", "openai").lower()
         except Exception as e:
@@ -59,20 +57,6 @@ class LangchainLogic(FrameworkLogic):
         except Exception as e:
             print(f"Error constructing the agent {e}")
             raise
-
-
-        
-        self.redis_client = None
-        try:
-            self.redis_client = redis.Redis(host=self.redis_hostname, port=6379, db=0, decode_responses=True)
-            self.redis_client.set("system_status", "ready")
-            print(f"Connected to Redis at {self.redis_hostname}!")
-            print("r",self.redis_client)
-        except Exception as e:
-            print(f"Error connecting to Redis: {e}")
-            raise
-
-
     async def run_task(self,user_query:str):
 
         print("user_query:", user_query)
