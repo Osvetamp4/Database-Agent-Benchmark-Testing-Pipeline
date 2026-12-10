@@ -49,7 +49,9 @@ services:
       - DOCKER_HOST=unix:///var/run/docker.sock
       - FRAMEWORK_LIST=langchain,langchain
       - USER_QUERY="How much wood would a woodchuck chuck if a woodchuck could chuck wood?"
-      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - MODEL_CREDENTIALS=${MODEL_CREDENTIALS}
+      - MODEL_NAME=${MODEL_NAME}
+      - MODEL_PROVIDER=${MODEL_PROVIDER:-openai}
       - MCP_URL="http://mcp_local:8000/mcp"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
