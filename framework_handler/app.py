@@ -12,7 +12,7 @@ hashed_containers = dict() # {container_id: container object}
 #framework_handler only handles creation of the containers, send relevant information to a REDIS container
 
 additional_model_environment = {
-    "azure_openai": "/app/langchain_azure_openai.env"
+    "azure_openai": "/app/additional_model_environments/langchain_azure_openai.env"
 }
 
 def spawn_worker(framework_name,api_key, user_query):
@@ -31,6 +31,9 @@ def spawn_worker(framework_name,api_key, user_query):
             for name, value in dotenv_values(env_file).items()
             if value is not None
         }
+    labels = {
+        "container_id": container_id
+    }
 
 
     # 2. Run the baked image
@@ -53,8 +56,9 @@ def spawn_worker(framework_name,api_key, user_query):
             },
 
             # 4. Networking & Cleanup
-            detach=True,                    # Run in background
-            #auto_remove=True,                # Automatically delete when done (no orphans!)
+            detach=True,
+            labels=labels,
+            #auto_remove=True,
             network="database-agent-benchmark-testing-pipeline_default"
         )
     except Exception as e:
