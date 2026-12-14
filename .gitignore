@@ -10,4 +10,6 @@ mcp_local/data/sqlite/*
 !mcp_local/data/sqlite/.gitkeep
 mcp_local/adapter_env/*
 !mcp_local/adapter_env/.gitkeep
+framework_handler/additional_model_environments/*
+!framework_handler/additional_model_environments/.gitkeep
 .github/
