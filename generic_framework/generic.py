@@ -12,6 +12,18 @@ from base_framework import FrameworkLogic
 #__main__.class is not generic.class
 
 
+async def health_check(redis_client, initialization_task):
+    if not initialization_task.done() or initialization_task.cancelled():
+        return False
+    if initialization_task.exception() is not None:
+        return False
+
+    try:
+        return await asyncio.to_thread(redis_client.ping)
+    except redis.RedisError:
+        return False
+
+
 
 async def _receive_messages(pubsub, pending_messages):
     while True:

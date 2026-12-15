@@ -42,7 +42,9 @@ services:
       - ./mcp_local/data:/app/data:ro
 
   framework_handler:
-    build: ./framework_handler
+    build:
+      context: .
+      dockerfile: framework_handler/Dockerfile
     container_name: framework_handler
     environment:
       - REDIS_HOSTNAME=redis_storage
