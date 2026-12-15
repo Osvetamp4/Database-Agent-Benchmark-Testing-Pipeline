@@ -7,21 +7,27 @@ import json
 import redis
 import socket
 from base_framework import FrameworkLogic
+from shared.worker_status import WorkerStatus
 #python loads the program entry point(this file) as __main__
 #classes in this program entry point are named __main__.class_name not generic.class_name
 #__main__.class is not generic.class
 
 
 async def health_check(redis_client, initialization_task):
-    if not initialization_task.done() or initialization_task.cancelled():
-        return False
+    if initialization_task.cancelled():
+        return WorkerStatus.FAILED
+    if not initialization_task.done():
+        return WorkerStatus.STARTING
     if initialization_task.exception() is not None:
-        return False
+        return WorkerStatus.FAILED
 
     try:
-        return await asyncio.to_thread(redis_client.ping)
+        if await asyncio.to_thread(redis_client.ping):
+            return WorkerStatus.HEALTHY
     except redis.RedisError:
-        return False
+        pass
+
+    return WorkerStatus.UNHEALTHY
 
 
 
