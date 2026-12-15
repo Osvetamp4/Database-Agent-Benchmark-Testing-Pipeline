@@ -3,16 +3,17 @@ FROM python:3.11-slim
 
 RUN pip install --no-cache-dir python-dotenv
 
-COPY requirements.txt .
+COPY generic_framework/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 RUN mkdir -p /app/frameworks
 WORKDIR /app
 # Copy the script
-COPY generic.py .
-COPY base_framework.py .
-COPY ./frameworks/*_logic.py ./frameworks
-COPY ./frameworks/langchain_model_adapters/ ./frameworks/langchain_model_adapters/
+COPY generic_framework/generic.py .
+COPY generic_framework/base_framework.py .
+COPY generic_framework/frameworks/*_logic.py ./frameworks
+COPY generic_framework/frameworks/langchain_model_adapters/ ./frameworks/langchain_model_adapters/
+COPY shared/ ./shared/
 
 
 # Run the script when the container starts
